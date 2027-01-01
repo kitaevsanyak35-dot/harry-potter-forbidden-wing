@@ -92,6 +92,16 @@ for(let z=-16;z<=16;z+=8){
   box(1.7,1.2,5,stone,-28,12,z); box(1.7,1.2,5,stone,28,12,z);
   cylinder(0.9,0.8,3,stone,-28,13.2,z,8); cylinder(0.9,0.8,3,stone,28,13.2,z,8);
 }
+// Repeated gothic wall bays: recessed arches, imposts and stone ribs.
+for(const side of [-1,1]){
+ for(let z=-15;z<=15;z+=10){
+  const x=side*27.05;
+  const arch=new THREE.Mesh(new THREE.TorusGeometry(1.15,.13,8,28,Math.PI),gold);
+  arch.position.set(x,8.9,z);arch.rotation.z=Math.PI;arch.scale.set(1,1.45,1);scene.add(arch);
+  box(.24,4.2,.35,stone,x,6.8,z-1.08,false);box(.24,4.2,.35,stone,x,6.8,z+1.08,false);
+  box(1.9,.25,.5,stone,x,9,z,false);
+ }
+}
 // Raised entrance and sealed arch.
 box(13,1,5,darkStone,0,0.1,-17);
 box(13,11,1.5,stone,0,5.5,-20.4);
