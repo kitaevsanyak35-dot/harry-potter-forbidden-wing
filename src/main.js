@@ -339,6 +339,14 @@ for(const [x,z] of [[-9,1],[10,-5],[4,10]]){
 
 const keys={}; let started=false, yaw=0, pitch=.2, collected=0, focus=100, ended=false;
 let toastTimer=0;
+let dialogueOpen=false;
+function showDialogue(speaker,message){
+ dialogueOpen=true;document.querySelector('#dialogueSpeaker').textContent=speaker;
+ document.querySelector('#dialogueText').textContent=message;
+ document.querySelector('#dialogue').classList.remove('hidden');
+}
+function closeDialogue(){dialogueOpen=false;document.querySelector('#dialogue').classList.add('hidden');}
+document.querySelector('#dialogueNext').addEventListener('click',closeDialogue);
 const toastEl=document.querySelector('#toast');
 function toast(s){toastEl.textContent=s;toastEl.classList.add('show');toastTimer=2.7;}
 let soundEnabled=true,audioContext=null;
@@ -429,7 +437,7 @@ document.querySelector('#again').addEventListener('click',()=>location.reload())
 window.addEventListener('keydown',e=>{
  keys[e.code]=true;
  if(['Space','ArrowUp','ArrowDown'].includes(e.code))e.preventDefault();
- if(e.code==='KeyE'&&!e.repeat)interact();
+ if(e.code==='KeyE'&&!e.repeat){if(dialogueOpen)closeDialogue();else interact();}
 });
 window.addEventListener('keyup',e=>keys[e.code]=false);
 let dragging=false,lastX=0,lastY=0;
