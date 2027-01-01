@@ -100,13 +100,13 @@ for(const x of [-18,18]){
   box(4,.12,1.1,gold,x,.75,z);
  }
 }
-const flames=[];
+const flames=[], flameLights=[];
 for(const [x,z] of [[-12,-10],[12,-10],[-12,12],[12,12]]){
  cylinder(.8,.95,1.4,stone,x,.3,z);
  cylinder(.28,.35,1.5,gold,x,1.6,z,8);
  const flame=new THREE.Mesh(new THREE.IcosahedronGeometry(.42,1),new THREE.MeshBasicMaterial({color:0xffa64d}));
  flame.position.set(x,2.55,z); scene.add(flame); flames.push(flame);
- const light=new THREE.PointLight(0xff9b49,2.5,13); light.position.set(x,2.7,z); scene.add(light);
+ const light=new THREE.PointLight(0xff9b49,3.0,15); light.position.set(x,2.7,z); scene.add(light); flameLights.push(light);
 }
 // Cinematic castle silhouette: a monumental keep, turrets, buttresses and glowing lancet windows.
 const farStone=mat(0x424456),roofMat=mat(0x171d2d,.82),windowMat=new THREE.MeshBasicMaterial({color:0xffd99a});
@@ -354,13 +354,15 @@ function interact(){
  toast(collected===3?'Подойдите к большой двери и нажмите E.':'Здесь пока нечего подобрать. Ищите голубое свечение.');
 }
 
-function cameraPosition(){
+const cameraCurrent=new THREE.Vector3();
+function cameraPosition(snap=false){
  const target=player.position.clone().add(new THREE.Vector3(0,1.5,0));
- const offset=new THREE.Vector3(Math.sin(yaw)*7,2.8+pitch*4,Math.cos(yaw)*7);
- camera.position.copy(target).add(offset); camera.lookAt(target);
+ const desired=target.clone().add(new THREE.Vector3(Math.sin(yaw)*8,3+pitch*4,Math.cos(yaw)*8));
+ if(snap||cameraCurrent.lengthSq()===0)cameraCurrent.copy(desired);else cameraCurrent.lerp(desired,.16);
+ camera.position.copy(cameraCurrent);camera.lookAt(target);
 }
 function startGame(){
- document.querySelector('#intro').classList.add('hidden'); started=true; cameraPosition(); toast('Найдите голубые символы во дворе.');
+ document.querySelector('#intro').classList.add('hidden'); started=true; cameraPosition(true); toast('Найдите голубые символы во дворе.');
 }
 document.querySelector('#start').addEventListener('click',startGame);
 document.querySelector('#again').addEventListener('click',()=>location.reload());
@@ -385,7 +387,7 @@ function animate(){
  requestAnimationFrame(animate);
  const dt=Math.min(clock.getDelta(),.04),t=clock.elapsedTime;
  characterMixers.forEach(m=>m.update(dt));
- flames.forEach((f,i)=>{f.scale.y=.8+Math.sin(t*7+i)*.22;f.rotation.y=t*.7;});
+ flames.forEach((f,i)=>{f.scale.y=.8+Math.sin(t*7+i)*.22;f.rotation.y=t*.7;flameLights[i].intensity=2.7+Math.sin(t*8+i*2.1)*.45+Math.sin(t*13+i)*.2;});
  const pa=moteGeo.attributes.position; for(let i=0;i<pa.count;i++){let y=pa.getY(i)+dt*(.12+(i%5)*.025);if(y>10)y=.3;pa.setY(i,y);}pa.needsUpdate=true;
  artifacts.forEach((a,i)=>{if(a.active){a.group.rotation.y+=dt*.8;a.group.position.y=1.6+Math.sin(t*2+i)*.18;}});
  enemies.forEach(e=>{if(e.alive){e.group.position.y=1+Math.sin(t*2+e.phase)*.25;e.group.rotation.y+=dt*.7;}});
