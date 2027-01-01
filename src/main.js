@@ -182,6 +182,16 @@ for(let x of [-20,-12,-4,4,12,20]){
 const moonMist=new THREE.Mesh(new THREE.PlaneGeometry(90,36),new THREE.MeshBasicMaterial({color:0x17233c,transparent:true,opacity:.18,depthWrite:false}));
 moonMist.position.set(0,8,-31);scene.add(moonMist);
 
+// Ivy climbs selected courtyard walls, adding age and organic silhouette.
+const ivyMat=mat(0x263e35,.96),ivyLight=mat(0x405b3b,.92);
+for(const side of [-1,1]){
+ for(let k=0;k<5;k++){
+  const x=side*27.12,z=-17+k*8,points=[];
+  for(let j=0;j<9;j++)points.push(new THREE.Vector3(x,1+j*1.25,z+Math.sin(j*.9+k)*.55));
+  const vine=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points),32,.045,5,false),ivyMat);scene.add(vine);
+  for(let j=1;j<9;j++){const leaf=new THREE.Mesh(new THREE.SphereGeometry(.18,7,5),j%2?ivyLight:ivyMat);leaf.scale.set(1.5,.45,.8);leaf.position.copy(points[j]).add(new THREE.Vector3(0,.08,(j%2?1:-1)*.28));leaf.rotation.z=(j%2?-.4:.4);scene.add(leaf);}
+ }
+}
 // Decorative distant towers.
 for(const [x,z,h] of [[-23,-23,18],[23,-23,22],[-23,23,17],[23,23,19]]){
  cylinder(3.2,4,h,stone,x,h/2-0.1,z,8);
