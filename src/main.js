@@ -108,8 +108,25 @@ for(const [x,z,h] of [[-23,-23,18],[23,-23,22],[-23,23,17],[23,23,19]]){
 const player=new THREE.Group(); scene.add(player); player.position.set(0,0,13);
 const robe=new THREE.Mesh(new THREE.CylinderGeometry(.42,.7,1.45,8),cloakMat); robe.position.y=.95; robe.castShadow=true; player.add(robe);
 const head=new THREE.Mesh(new THREE.SphereGeometry(.27,16,12),skin); head.position.y=1.9; head.castShadow=true; player.add(head);
-const hat=new THREE.Mesh(new THREE.ConeGeometry(.38,.75,8),darkStone); hat.position.y=2.45; hat.castShadow=true; player.add(hat);
-const brim=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,.09,12),darkStone); brim.position.y=2.12; player.add(brim);
+// Dark tousled hair, round spectacles and a subtle lightning-shaped scar.
+const hairMat=mat(0x211b1a);
+const hairCap=new THREE.Mesh(new THREE.SphereGeometry(.29,14,10),hairMat);
+hairCap.scale.set(1.05,.72,1.05);hairCap.position.set(0,2.08,.015);player.add(hairCap);
+for(let i=0;i<7;i++){
+ const lock=new THREE.Mesh(new THREE.SphereGeometry(.105,8,7),hairMat);
+ lock.position.set((i-3)*.075,1.99,-.13);player.add(lock);
+}
+const glassesMat=new THREE.MeshStandardMaterial({color:0x171b22,metalness:.8,roughness:.25});
+for(const gx of [-.115,.115]){
+ const lens=new THREE.Mesh(new THREE.TorusGeometry(.105,.014,6,20),glassesMat);
+ lens.position.set(gx,1.94,-.245);player.add(lens);
+}
+const bridge=new THREE.Mesh(new THREE.BoxGeometry(.06,.018,.018),glassesMat);
+bridge.position.set(0,1.94,-.245);player.add(bridge);
+const scar=new THREE.Mesh(new THREE.BoxGeometry(.035,.22,.018),mat(0x8e514b));
+scar.position.set(-.13,2.12,-.235);scar.rotation.z=-.22;player.add(scar);
+const scarf=new THREE.Mesh(new THREE.BoxGeometry(.18,.72,.12),mat(0x8c263d));
+scarf.position.set(.16,1.1,-.28);scarf.rotation.z=-.12;player.add(scarf);
 const wand=new THREE.Mesh(new THREE.CylinderGeometry(.035,.055,.8,7),wood); wand.rotation.x=Math.PI/2; wand.position.set(.35,1.35,-.35); player.add(wand);
 const wandTip=new THREE.PointLight(0x64bfff,.5,3); wandTip.position.set(.35,1.35,-.8); player.add(wandTip);
 
@@ -204,10 +221,18 @@ const keys={}; let started=false, yaw=0, pitch=.2, collected=0, focus=100, ended
 let toastTimer=0;
 const toastEl=document.querySelector('#toast');
 function toast(s){toastEl.textContent=s;toastEl.classList.add('show');toastTimer=2.7;}
+let lastHudCollected=-1,lastHudFocus=-1;
 function updateHud(){
- document.querySelector('#count').textContent=`Символы: ${collected} / 3`;
- document.querySelector('#progress').style.width=(collected/3*100)+'%';
- document.querySelector('#focus').style.width=focus+'%';
+ if(lastHudCollected!==collected){
+  document.querySelector('#count').textContent=`Символы: ${collected} / 3`;
+  document.querySelector('#progress').style.width=(collected/3*100)+'%';
+  lastHudCollected=collected;
+ }
+ const focusValue=Math.round(focus);
+ if(lastHudFocus!==focusValue){
+  document.querySelector('#focus').style.width=focusValue+'%';
+  lastHudFocus=focusValue;
+ }
  if(collected===3) document.querySelector('#quest').textContent='Вернитесь к запечатанной двери';
 }
 function castSpell(){
