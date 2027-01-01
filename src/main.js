@@ -104,6 +104,19 @@ for(let i=0;i<8;i++){
 for(let x=-24;x<=24;x+=4) for(let z=-18;z<=18;z+=4) {
  const tile=box(3.88,.08,3.88,mat((x+z)%8===0?0x34394b:0x2a3040),x,-.02,z,false);
 }
+// An ancient courtyard fountain: a calm visual landmark and a pool of enchanted light.
+const fountainBasin=new THREE.Mesh(new THREE.CylinderGeometry(2.35,2.55,.48,40),stone);
+fountainBasin.position.set(0,.22,0);fountainBasin.castShadow=true;fountainBasin.receiveShadow=true;scene.add(fountainBasin);
+const fountainLip=new THREE.Mesh(new THREE.TorusGeometry(2.28,.16,10,48),gold);fountainLip.rotation.x=Math.PI/2;fountainLip.position.set(0,.49,0);scene.add(fountainLip);
+const fountainWater=new THREE.Mesh(new THREE.CircleGeometry(2.12,48),new THREE.MeshPhysicalMaterial({color:0x276a91,emissive:0x092b50,emissiveIntensity:.8,roughness:.2,metalness:.28,transparent:true,opacity:.82}));
+fountainWater.rotation.x=-Math.PI/2;fountainWater.position.y=.48;scene.add(fountainWater);
+cylinder(.42,.58,1.55,stone,0,1.02,0,12);
+cylinder(.72,.9,.22,gold,0,1.83,0,12);
+const fountainCrystal=new THREE.Mesh(new THREE.OctahedronGeometry(.48,1),new THREE.MeshStandardMaterial({color:0x8cddff,emissive:0x248acb,emissiveIntensity:2.1,metalness:.35,roughness:.18}));
+fountainCrystal.position.set(0,2.38,0);scene.add(fountainCrystal);
+const fountainLight=new THREE.PointLight(0x54bfff,1.7,9);fountainLight.position.set(0,2.2,0);scene.add(fountainLight);
+const fountainRipples=[];
+for(let i=0;i<3;i++){const ring=new THREE.Mesh(new THREE.TorusGeometry(.45+i*.48,.018,6,40),new THREE.MeshBasicMaterial({color:0x8bdcff,transparent:true,opacity:.35}));ring.rotation.x=Math.PI/2;ring.position.y=.51+i*.002;scene.add(ring);fountainRipples.push(ring);}
 for(const x of [-18,18]){
  for(const z of [-12,0,12]){
   box(4,.6,1.1,wood,x,.4,z);
