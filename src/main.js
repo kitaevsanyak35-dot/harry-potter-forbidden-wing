@@ -14,7 +14,7 @@ root.innerHTML = `
     <div class="health"><span>СОСРЕДОТОЧЕННОСТЬ</span><div class="meter"><i id="focus"></i></div></div>
     <button id="soundToggle" class="sound-toggle" type="button" aria-pressed="true">♫ ЗВУК: ВКЛ</button>
   </div>
-  <div id="hint" class="hint">WASD — движение · Shift — бег · Мышь — камера · Клик — заклинание · E — взаимодействие</div>
+  <div id="hint" class="hint">WASD — движение · Shift — бег · ЛКМ — камера · ПКМ — заклинание · E — взаимодействие</div>
   <div id="toast" class="toast"></div>
   <div id="intro" class="screen">
     <div class="panel">
@@ -432,14 +432,14 @@ window.addEventListener('keydown',e=>{
 });
 window.addEventListener('keyup',e=>keys[e.code]=false);
 let dragging=false,lastX=0,lastY=0;
-renderer.domElement.addEventListener('pointerdown',e=>{if(e.button===0){dragging=true;lastX=e.clientX;lastY=e.clientY;}});
+renderer.domElement.addEventListener('pointerdown',e=>{if(e.button===2){e.preventDefault();castSpell();return;}if(e.button===0){dragging=true;lastX=e.clientX;lastY=e.clientY;}});
 window.addEventListener('pointerup',()=>dragging=false);
 window.addEventListener('pointermove',e=>{
  if(!dragging||!started)return;
  const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;
- yaw-=dx*.005; pitch=THREE.MathUtils.clamp(pitch-dy*.003,-.25,.8);
+ yaw-=dx*.005; pitch=THREE.MathUtils.clamp(pitch+dy*.003,-.25,.8);
 });
-renderer.domElement.addEventListener('click',e=>{if(started&&Math.abs(e.clientX-lastX)<4)castSpell();});
+renderer.domElement.addEventListener('contextmenu',e=>e.preventDefault());
 window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));composer.setSize(innerWidth,innerHeight);bloomPass.setSize(innerWidth,innerHeight);});
 
 function animate(){
