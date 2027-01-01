@@ -16,6 +16,7 @@ root.innerHTML = `
   </div>
   <div id="hint" class="hint">WASD — движение · Shift — бег · ЛКМ — камера · ПКМ — заклинание · E — взаимодействие</div>
   <div id="toast" class="toast"></div>
+  <div id="dialogue" class="dialogue hidden" role="dialog" aria-live="polite"><div class="dialogue-mark">✦</div><div class="dialogue-speaker" id="dialogueSpeaker"></div><p id="dialogueText"></p><button id="dialogueNext" type="button">Продолжить</button></div>
   <div id="intro" class="screen">
     <div class="panel">
       <div class="sigil">✧</div><p class="eyebrow">НЕОФИЦИАЛЬНОЕ МАГИЧЕСКОЕ ПРИКЛЮЧЕНИЕ</p>
