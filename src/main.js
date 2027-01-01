@@ -1,5 +1,9 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import './style.css';
 
 const root = document.querySelector('#game');
@@ -28,21 +32,26 @@ root.innerHTML = `
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x080d1b);
 scene.fog = new THREE.FogExp2(0x080d1b, 0.023);
-const camera = new THREE.PerspectiveCamera(65, innerWidth / innerHeight, 0.1, 150);
+const camera = new THREE.PerspectiveCamera(56, innerWidth / innerHeight, 0.1, 180);
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFShadowMap;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.12;
+renderer.toneMappingExposure = 1.02;
 root.prepend(renderer.domElement);
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bloomPass = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.48, 0.52, 0.78);
+composer.addPass(bloomPass);
+composer.addPass(new OutputPass());
 const clock = new THREE.Clock();
 
-scene.add(new THREE.HemisphereLight(0x9eb7e8, 0x17111d, 1.7));
+scene.add(new THREE.HemisphereLight(0x829bc8, 0x100e18, 1.05));
 const moon = new THREE.DirectionalLight(0xb7c9ff, 2.2);
-moon.position.set(-12, 24, 8); moon.castShadow = true; moon.shadow.mapSize.set(1024,1024); moon.shadow.camera.left=-35; moon.shadow.camera.right=35; moon.shadow.camera.top=35; moon.shadow.camera.bottom=-35; scene.add(moon);
+moon.position.set(-12, 24, 8); moon.castShadow = true; moon.shadow.mapSize.set(1536,1536); moon.shadow.camera.left=-35; moon.shadow.camera.right=35; moon.shadow.camera.top=35; moon.shadow.camera.bottom=-35; scene.add(moon);
 
 const mat = (color, roughness=0.9, metalness=0) => new THREE.MeshStandardMaterial({color, roughness, metalness});
 const stone = mat(0x34394b), darkStone = mat(0x1d2434), floorMat = mat(0x252b3b), gold = mat(0xd8ad58,0.35,0.65);
@@ -370,7 +379,7 @@ window.addEventListener('pointermove',e=>{
  yaw-=dx*.005; pitch=THREE.MathUtils.clamp(pitch-dy*.003,-.25,.8);
 });
 renderer.domElement.addEventListener('click',e=>{if(started&&Math.abs(e.clientX-lastX)<4)castSpell();});
-window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));});
+window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));composer.setSize(innerWidth,innerHeight);bloomPass.setSize(innerWidth,innerHeight);});
 
 function animate(){
  requestAnimationFrame(animate);
@@ -400,6 +409,6 @@ function animate(){
   if(collected===3&&player.position.distanceTo(new THREE.Vector3(0,0,-17))<5){toastEl.textContent='Нажмите E, чтобы открыть Запретное крыло';toastEl.classList.add('show');}
  }
  if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)toastEl.classList.remove('show');}
- renderer.render(scene,camera);
+ composer.render();
 }
 cameraPosition();animate();
