@@ -36,7 +36,7 @@ scene.background = new THREE.Color(0x080d1b);
 scene.fog = new THREE.FogExp2(0x080d1b, 0.023);
 const camera = new THREE.PerspectiveCamera(56, innerWidth / innerHeight, 0.1, 180);
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.35));
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -511,7 +511,7 @@ window.addEventListener('pointermove',e=>{
  yaw-=dx*.005; pitch=THREE.MathUtils.clamp(pitch+dy*.003,-.25,.8);
 });
 renderer.domElement.addEventListener('contextmenu',e=>e.preventDefault());
-window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));composer.setSize(innerWidth,innerHeight);bloomPass.setSize(innerWidth,innerHeight);});
+window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));composer.setSize(innerWidth,innerHeight);bloomPass.setSize(innerWidth,innerHeight);});
 
 function animate(){
  requestAnimationFrame(animate);
@@ -525,6 +525,7 @@ companionIdle.forEach(({group,baseY,phase,baseRotation})=>{
  bannerCloth.forEach(({cloth,phase})=>{cloth.rotation.z=Math.sin(t*.8+phase)*.025;});
  windowPulseLights.forEach(({light,phase})=>{light.intensity=.28+Math.sin(t*.7+phase)*.09;});
  moonbeams.forEach((beam,i)=>{beam.material.opacity=.035+Math.sin(t*.22+i)*.012;});
+ fountainCrystal.rotation.y=t*.38;fountainCrystal.position.y=2.38+Math.sin(t*1.7)*.09;fountainLight.intensity=1.5+Math.sin(t*2.2)*.22;fountainRipples.forEach((ring,i)=>{const pulse=(t*.22+i/3)%1;ring.scale.setScalar(.7+pulse*.75);ring.material.opacity=.32*(1-pulse);});
  flames.forEach((f,i)=>{f.scale.y=.8+Math.sin(t*7+i)*.22;f.rotation.y=t*.7;flameLights[i].intensity=2.7+Math.sin(t*8+i*2.1)*.45+Math.sin(t*13+i)*.2;});
  mistPatches.forEach((m,i)=>{m.position.x+=dt*(.12+(i%3)*.035);if(m.position.x>25)m.position.x=-25;m.material.opacity=.27+Math.sin(t*.35+i)*.07;});
  const pa=moteGeo.attributes.position; for(let i=0;i<pa.count;i++){let y=pa.getY(i)+dt*(.12+(i%5)*.025);if(y>10)y=.3;pa.setY(i,y);}pa.needsUpdate=true;
