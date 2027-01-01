@@ -272,6 +272,7 @@ const companions=[
  makeStudent('Рон',5,4,0x28364c,0xc66a32,0xb27b32),
  makeStudent('Новый ученик',-18,8,0x253d35,0x29221e,0x3e795f)
 ];
+const companionIdle=companions.map((group,i)=>({group,baseY:group.position.y,phase:i*2.15,baseRotation:group.rotation.y}));
 
 // Real skinned GLB characters with in-place animation clips (CC0 asset pack).
 // Models are streamed from jsDelivr; procedural characters remain as a fallback if offline.
@@ -421,6 +422,10 @@ function animate(){
  requestAnimationFrame(animate);
  const dt=Math.min(clock.getDelta(),.04),t=clock.elapsedTime;
  characterMixers.forEach(m=>m.update(dt));
+companionIdle.forEach(({group,baseY,phase,baseRotation})=>{
+  group.position.y=baseY+Math.sin(t*1.35+phase)*.035;
+  if(started&&!ended){const dx=player.position.x-group.position.x,dz=player.position.z-group.position.z;if(dx*dx+dz*dz<64)group.rotation.y=THREE.MathUtils.lerp(group.rotation.y,Math.atan2(dx,dz),dt*1.8);else group.rotation.y=THREE.MathUtils.lerp(group.rotation.y,baseRotation,dt*.35);}
+ });
  flames.forEach((f,i)=>{f.scale.y=.8+Math.sin(t*7+i)*.22;f.rotation.y=t*.7;flameLights[i].intensity=2.7+Math.sin(t*8+i*2.1)*.45+Math.sin(t*13+i)*.2;});
  mistPatches.forEach((m,i)=>{m.position.x+=dt*(.12+(i%3)*.035);if(m.position.x>25)m.position.x=-25;m.material.opacity=.27+Math.sin(t*.35+i)*.07;});
  const pa=moteGeo.attributes.position; for(let i=0;i<pa.count;i++){let y=pa.getY(i)+dt*(.12+(i%5)*.025);if(y>10)y=.3;pa.setY(i,y);}pa.needsUpdate=true;
