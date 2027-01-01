@@ -232,6 +232,10 @@ const bridge=new THREE.Mesh(new THREE.BoxGeometry(.06,.018,.018),glassesMat);
 bridge.position.set(0,1.94,-.245);player.add(bridge);
 const scar=new THREE.Mesh(new THREE.BoxGeometry(.035,.22,.018),mat(0x8e514b));
 scar.position.set(-.13,2.12,-.235);scar.rotation.z=-.22;player.add(scar);
+// Layered robe trim, leather belt and boots give the hero a more finished silhouette.
+const robeTrim=new THREE.Mesh(new THREE.TorusGeometry(.56,.035,6,24),gold);robeTrim.position.y=.36;robeTrim.rotation.x=Math.PI/2;player.add(robeTrim);
+const belt=new THREE.Mesh(new THREE.CylinderGeometry(.49,.49,.11,10),wood);belt.position.y=.78;player.add(belt);
+for(const side of [-1,1]){const boot=new THREE.Mesh(new THREE.CylinderGeometry(.16,.18,.38,8),mat(0x171b27));boot.position.set(side*.2,.2,.04);player.add(boot);}
 const scarf=new THREE.Mesh(new THREE.BoxGeometry(.18,.72,.12),mat(0x8c263d));
 scarf.position.set(.16,1.1,-.28);scarf.rotation.z=-.12;player.add(scarf);
 const wand=new THREE.Mesh(new THREE.CylinderGeometry(.035,.055,.8,7),wood); wand.rotation.x=Math.PI/2; wand.position.set(.35,1.35,-.35); player.add(wand);
@@ -296,6 +300,7 @@ function makeStudent(name, x, z, robeColor, hairColor, scarfColor, female=false)
  for(const side of [-1,1]){const arm=new THREE.Mesh(armGeo,robeM);arm.position.set(side*.39,1.03,0);arm.rotation.z=side*-.22;g.add(arm);}
  const legM=mat(0x242638);
  for(const side of [-1,1]){const leg=new THREE.Mesh(new THREE.CylinderGeometry(.12,.14,.55,8),legM);leg.position.set(side*.19,.28,0);g.add(leg);}
+ const robeHem=new THREE.Mesh(new THREE.TorusGeometry(.47,.025,5,20),scarfM);robeHem.position.y=.28;robeHem.rotation.x=Math.PI/2;g.add(robeHem);
  const scarf=new THREE.Mesh(new THREE.BoxGeometry(.13,.75,.1),scarfM);scarf.position.set(.13,1.05,.34);scarf.rotation.z=-.12;g.add(scarf);
  const labelCanvas=document.createElement('canvas');labelCanvas.width=256;labelCanvas.height=64;
  const ctx=labelCanvas.getContext('2d');ctx.fillStyle='rgba(8,12,22,.72)';ctx.fillRect(4,4,248,56);
