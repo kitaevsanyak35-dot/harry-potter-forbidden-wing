@@ -229,9 +229,6 @@ const companions=[
  makeStudent('Рон',5,4,0x28364c,0xc66a32,0xb27b32),
  makeStudent('Новый ученик',-18,8,0x253d35,0x29221e,0x3e795f)
 ];
-loadRiggedCharacter(companions[0],'blocky_19_princess.glb',.82);
-loadRiggedCharacter(companions[1],'blocky_01_hero.glb',.78);
-loadRiggedCharacter(companions[2],'blocky_05_wizard.glb',.62);
 
 // Real skinned GLB characters with in-place animation clips (CC0 asset pack).
 // Models are streamed from jsDelivr; procedural characters remain as a fallback if offline.
@@ -268,6 +265,9 @@ function setCharacterMotion(group,moving,running=false){
  group.userData.currentAction?.fadeOut(.16);next.reset().fadeIn(.16).play();group.userData.currentAction=next;
 }
 loadRiggedCharacter(player,'blocky_01_hero.glb',1);
+loadRiggedCharacter(companions[0],'blocky_19_princess.glb',.82);
+loadRiggedCharacter(companions[1],'blocky_01_hero.glb',.78);
+loadRiggedCharacter(companions[2],'blocky_05_wizard.glb',.62);
 
 // Collectible floating runes.
 const artifacts=[];
