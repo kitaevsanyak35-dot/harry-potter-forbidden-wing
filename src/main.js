@@ -384,7 +384,9 @@ function updateHud(){
   document.querySelector('#focus').style.width=focusValue+'%';
   lastHudFocus=focusValue;
  }
- if(collected===3) document.querySelector('#quest').textContent='Вернитесь к запечатанной двери';
+ const objective=!story.hermione?'Поговорите с Гермионой':collected<3?'Найдите три древних символа':!story.ron?'Поговорите с Роном':!story.student?'Поговорите с новым учеником':story.memories<3?'Соберите три воспоминания':story.defeated<3?'Рассеять оставшиеся тени':!story.hermioneReturn?'Вернитесь к Гермионе':'Откройте Запретное крыло';
+ document.querySelector('#quest').textContent=objective;
+ document.querySelector('#count').textContent='Символы '+collected+'/3 · Память '+story.memories+'/3 · Тени '+story.defeated+'/3';
 }
 const magicParticles=[];
 function burstMagic(position,color,count=16){
