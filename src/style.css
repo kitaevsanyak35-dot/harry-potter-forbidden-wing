@@ -29,3 +29,11 @@ button:hover{filter:brightness(1.14);transform:translateY(-2px)}
 .panel small{display:block;color:#929bad;font-size:10px;line-height:1.7}
 #crosshair{position:fixed;z-index:1;left:50%;top:50%;transform:translate(-50%,-50%);font-size:20px;color:#d6e8ff99;pointer-events:none}
 @media(max-width:650px){#hud{padding:14px;gap:8px;flex-wrap:wrap}.brand{font-size:10px}.quest{width:190px;padding:9px 11px}.health{width:130px;font-size:8px}.hint{font-size:9px;max-width:94vw;white-space:normal;text-align:center;bottom:10px}.panel{padding:30px 22px}}
+
+/* Subtle cinematic letterbox bars; they never intercept gameplay input. */
+body::before,body::after{content:"";position:fixed;left:0;right:0;height:2.2vh;min-height:12px;background:rgba(2,4,9,.78);z-index:3;pointer-events:none;}
+body::before{top:0}body::after{bottom:0}
+.quest,.panel{box-shadow:0 12px 50px rgba(0,0,0,.42),inset 0 1px rgba(255,255,255,.035)}
+.brand{color:#e0c58a;text-shadow:0 0 16px rgba(135,174,225,.28),0 2px 8px #000}
+.hint{border-color:rgba(155,190,230,.22);box-shadow:0 8px 30px rgba(0,0,0,.3)}
+button{box-shadow:0 0 24px rgba(210,179,110,.12)}
