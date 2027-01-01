@@ -428,7 +428,7 @@ function interact(){
   if(idx===0&&story.student&&story.memories===3&&story.defeated>=3&&!story.hermioneReturn){story.hermioneReturn=true;showDialogue('Гермиона','Теперь всё сходится. Эти воспоминания принадлежат последнему хранителю крыла. Тени были оставлены им как предупреждение. Пора открыть дверь.');updateHud();return;}
   showDialogue(['Гермиона','Рон','Новый ученик'][idx],['Сначала найди три древних символа.','Поговорим, когда символы будут собраны.','Мне кажется, тени связаны с памятью замка.'][idx]);return;
  }
- for(const echo of memoryEchoes){if(echo.active&&player.position.distanceTo(echo.group.position)<2.7){echo.active=false;burstMagic(echo.group.position.clone(),0xb49aff,20);scene.remove(echo.group);story.memories++;playTone(590+story.memories*80,.18,'sine',.04);toast('Фрагмент памяти восстановлен: '+story.memories+' / 3');updateHud();return;}}
+ for(const echo of memoryEchoes){if(echo.active&&story.ron&&player.position.distanceTo(echo.group.position)<2.7){echo.active=false;burstMagic(echo.group.position.clone(),0xb49aff,20);scene.remove(echo.group);story.memories++;playTone(590+story.memories*80,.18,'sine',.04);toast('Фрагмент памяти восстановлен: '+story.memories+' / 3');updateHud();return;}}
  let nearest=null,dist=2.5;
  for(const a of artifacts) if(a.active){const d=player.position.distanceTo(a.group.position);if(d<dist){dist=d;nearest=a;}}
  if(nearest){
