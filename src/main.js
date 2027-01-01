@@ -54,6 +54,13 @@ const clock = new THREE.Clock();
 scene.add(new THREE.HemisphereLight(0x829bc8, 0x100e18, 1.05));
 const moon = new THREE.DirectionalLight(0xb7c9ff, 2.2);
 moon.position.set(-12, 24, 8); moon.castShadow = true; moon.shadow.mapSize.set(1536,1536); moon.shadow.camera.left=-35; moon.shadow.camera.right=35; moon.shadow.camera.top=35; moon.shadow.camera.bottom=-35; scene.add(moon);
+// A subtle night sky: tiny stars and a softly glowing moon above the keep.
+const starPositions=new Float32Array(420*3);
+for(let i=0;i<420;i++){const angle=Math.random()*Math.PI*2,height=14+Math.random()*38,radius=62;starPositions[i*3]=Math.cos(angle)*radius;starPositions[i*3+1]=height;starPositions[i*3+2]=Math.sin(angle)*radius-12;}
+const starGeo=new THREE.BufferGeometry();starGeo.setAttribute('position',new THREE.BufferAttribute(starPositions,3));
+const stars=new THREE.Points(starGeo,new THREE.PointsMaterial({color:0xd9e6ff,size:.11,transparent:true,opacity:.75,sizeAttenuation:true}));scene.add(stars);
+const moonDisc=new THREE.Mesh(new THREE.CircleGeometry(3.2,40),new THREE.MeshBasicMaterial({color:0xc9d9f4,transparent:true,opacity:.72}));
+moonDisc.position.set(-25,27,-54);moonDisc.lookAt(0,8,0);scene.add(moonDisc);
 
 const mat = (color, roughness=0.9, metalness=0) => new THREE.MeshStandardMaterial({color, roughness, metalness});
 const stone = mat(0x34394b), darkStone = mat(0x1d2434), floorMat = mat(0x252b3b), gold = mat(0xd8ad58,0.35,0.65);
