@@ -325,6 +325,14 @@ for(const [x,z] of [[-17,-5],[16,5],[0,-13]]){
  const light=new THREE.PointLight(0x43caff,1.5,7); group.add(light);
  artifacts.push({group,crystal,active:true});
 }
+// Memory echoes preserve fragments of the castle's forgotten history.
+const memoryEchoes=[];
+for(const [x,z] of [[-21,-11],[21,-11],[0,15]]){
+ const g=new THREE.Group();g.position.set(x,.9,z);scene.add(g);
+ const core=new THREE.Mesh(new THREE.IcosahedronGeometry(.42,1),new THREE.MeshStandardMaterial({color:0xb8a0ff,emissive:0x6844d6,emissiveIntensity:1.9,transparent:true,opacity:.88}));
+ g.add(core);const halo=new THREE.Mesh(new THREE.TorusGeometry(.68,.025,8,32),gold);halo.rotation.x=Math.PI/2;g.add(halo);
+ const light=new THREE.PointLight(0x9b7aff,1.1,5);g.add(light);memoryEchoes.push({group:g,active:true});
+}
 // Shadow wisps that can be banished with a spell.
 const enemies=[];
 for(const [x,z] of [[-9,1],[10,-5],[4,10]]){
