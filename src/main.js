@@ -117,6 +117,9 @@ for(let i=0;i<8;i++){
  const a=i*Math.PI/4, x=Math.cos(a)*2.8, y=4+Math.sin(a)*2.8;
  const orb=new THREE.Mesh(new THREE.SphereGeometry(.16,12,12),blue); orb.position.set(x,y,-18.1); scene.add(orb);
 }
+// Small chipped stones and uneven paving accents break up the clean floor plane.
+const rubbleMat=mat(0x4a4b55,.98);
+for(let i=0;i<42;i++){const x=(Math.sin(i*12.73)*.5+.5)*48-24,z=(Math.cos(i*7.31)*.5+.5)*34-17;if(Math.hypot(x,z)<4.2)continue;const chip=new THREE.Mesh(new THREE.DodecahedronGeometry(.12+(i%4)*.045,0),rubbleMat);chip.position.set(x,.06,z);chip.rotation.set(i*.3,i*.71,i*.17);chip.scale.y=.35;chip.castShadow=true;scene.add(chip);}
 // Courtyard paving, benches, planters and braziers.
 for(let x=-24;x<=24;x+=4) for(let z=-18;z<=18;z+=4) {
  const tile=box(3.88,.08,3.88,mat((x+z)%8===0?0x34394b:0x2a3040),x,-.02,z,false);
