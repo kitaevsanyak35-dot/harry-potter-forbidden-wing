@@ -436,10 +436,10 @@ function interact(){
   toast(['Первый символ отозвался на прикосновение.','Второй символ наполнил вас силой.','Последний символ найден. Дверь ждёт вас.'][collected-1]);
   return;
  }
- if(collected===3&&player.position.distanceTo(new THREE.Vector3(0,0,-17))<5){
+ if(collected===3&&story.hermione&&story.ron&&story.student&&story.hermioneReturn&&story.memories===3&&story.defeated>=3&&player.position.distanceTo(new THREE.Vector3(0,0,-17))<5){
   ended=true;gateOpening=true;gateOpenTime=0;toast('Древний механизм пробуждается…');playTone(185,.42,'triangle',.055);return;
  }
- toast(collected===3?'Подойдите к большой двери и нажмите E.':'Здесь пока нечего подобрать. Ищите голубое свечение.');
+ toast(collected===3?'Завершите расследование и поговорите с Гермионой.':'Здесь пока нечего подобрать. Ищите голубое свечение.');
 }
 
 const cameraCurrent=new THREE.Vector3();
