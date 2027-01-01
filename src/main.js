@@ -55,6 +55,16 @@ moon.position.set(-12, 24, 8); moon.castShadow = true; moon.shadow.mapSize.set(1
 
 const mat = (color, roughness=0.9, metalness=0) => new THREE.MeshStandardMaterial({color, roughness, metalness});
 const stone = mat(0x34394b), darkStone = mat(0x1d2434), floorMat = mat(0x252b3b), gold = mat(0xd8ad58,0.35,0.65);
+// Procedural stone surface gives the masonry subtle color and relief variation.
+const stoneCanvas=document.createElement('canvas');stoneCanvas.width=stoneCanvas.height=256;
+const stoneCtx=stoneCanvas.getContext('2d');stoneCtx.fillStyle='#777b86';stoneCtx.fillRect(0,0,256,256);
+let stoneSeed=41;const stoneRand=()=>{stoneSeed=(stoneSeed*1664525+1013904223)>>>0;return stoneSeed/4294967296;};
+for(let y=0;y<256;y+=32){for(let x=0;x<256;x+=64){const shift=82+Math.floor(stoneRand()*48);stoneCtx.fillStyle='rgb('+shift+','+(shift+3)+','+(shift+10)+')';stoneCtx.fillRect(x+(y%64? -32:0)+1,y+1,62,30);for(let n=0;n<45;n++){const alpha=stoneRand()*.14;stoneCtx.fillStyle='rgba(8,12,22,'+alpha+')';stoneCtx.fillRect(x+stoneRand()*64,y+stoneRand()*32,1+stoneRand()*4,1+stoneRand()*3);}}}
+stoneCtx.strokeStyle='rgba(9,12,20,.8)';stoneCtx.lineWidth=2;for(let y=0;y<=256;y+=32){stoneCtx.beginPath();stoneCtx.moveTo(0,y);stoneCtx.lineTo(256,y);stoneCtx.stroke();}
+const stoneTexture=new THREE.CanvasTexture(stoneCanvas);stoneTexture.colorSpace=THREE.SRGBColorSpace;stoneTexture.wrapS=stoneTexture.wrapT=THREE.RepeatWrapping;stoneTexture.repeat.set(2,2);stoneTexture.anisotropy=Math.min(renderer.capabilities.getMaxAnisotropy(),8);
+stone.map=stoneTexture;stone.bumpMap=stoneTexture;stone.bumpScale=.055;
+darkStone.map=stoneTexture;darkStone.bumpMap=stoneTexture;darkStone.bumpScale=.04;
+floorMat.map=stoneTexture;floorMat.bumpMap=stoneTexture;floorMat.bumpScale=.025;
 const blue = mat(0x67c9ff,0.3,0.3), cloakMat = mat(0x202c48), skin = mat(0xc99c79), wood = mat(0x503b2e);
 function box(w,h,d,material,x,y,z,cast=true) {
   const m = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), material);
