@@ -236,9 +236,10 @@ for (const side of [-1,1]) {
   }
 }
 const bannerMats=[mat(0x5b1830),mat(0x173b58),mat(0x24432e),mat(0x4a2d68)];
+const bannerCloth=[];
 for(let i=0;i<4;i++){
  const x=-18+i*12;
- box(2.2,4,.16,bannerMats[i],x,8.5,-21.15,false);
+ const cloth=box(2.2,4,.16,bannerMats[i],x,8.5,-21.15,false);bannerCloth.push({cloth,phase:i*1.4});
  box(2.2,.18,.2,gold,x,10.55,-21.1,false);
  const emblem=new THREE.Mesh(new THREE.OctahedronGeometry(.48),gold);
  emblem.position.set(x,8.7,-21.02); scene.add(emblem);
@@ -502,6 +503,7 @@ companionIdle.forEach(({group,baseY,phase,baseRotation})=>{
   group.position.y=baseY+Math.sin(t*1.35+phase)*.035;
   if(started&&!ended){const dx=player.position.x-group.position.x,dz=player.position.z-group.position.z;if(dx*dx+dz*dz<64)group.rotation.y=THREE.MathUtils.lerp(group.rotation.y,Math.atan2(dx,dz),dt*1.8);else group.rotation.y=THREE.MathUtils.lerp(group.rotation.y,baseRotation,dt*.35);}
  });
+ bannerCloth.forEach(({cloth,phase})=>{cloth.rotation.z=Math.sin(t*.8+phase)*.025;});
  flames.forEach((f,i)=>{f.scale.y=.8+Math.sin(t*7+i)*.22;f.rotation.y=t*.7;flameLights[i].intensity=2.7+Math.sin(t*8+i*2.1)*.45+Math.sin(t*13+i)*.2;});
  mistPatches.forEach((m,i)=>{m.position.x+=dt*(.12+(i%3)*.035);if(m.position.x>25)m.position.x=-25;m.material.opacity=.27+Math.sin(t*.35+i)*.07;});
  const pa=moteGeo.attributes.position; for(let i=0;i<pa.count;i++){let y=pa.getY(i)+dt*(.12+(i%5)*.025);if(y>10)y=.3;pa.setY(i,y);}pa.needsUpdate=true;
