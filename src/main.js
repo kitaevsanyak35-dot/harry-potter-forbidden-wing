@@ -61,6 +61,9 @@ const starGeo=new THREE.BufferGeometry();starGeo.setAttribute('position',new THR
 const stars=new THREE.Points(starGeo,new THREE.PointsMaterial({color:0xd9e6ff,size:.11,transparent:true,opacity:.75,sizeAttenuation:true}));scene.add(stars);
 const moonDisc=new THREE.Mesh(new THREE.CircleGeometry(3.2,40),new THREE.MeshBasicMaterial({color:0xc9d9f4,transparent:true,opacity:.72}));
 moonDisc.position.set(-25,27,-54);moonDisc.lookAt(0,8,0);scene.add(moonDisc);
+// Faint moonbeams add depth without an expensive volumetric renderer.
+const moonbeams=[];
+for(let i=0;i<3;i++){const beam=new THREE.Mesh(new THREE.ConeGeometry(2.2+i*.45,22,20,1,true),new THREE.MeshBasicMaterial({color:0x9bbbe9,transparent:true,opacity:.045,depthWrite:false,side:THREE.DoubleSide}));beam.position.set(-17+i*13,15,-9-i*3);beam.rotation.z=Math.PI*.08;scene.add(beam);moonbeams.push(beam);}
 
 const mat = (color, roughness=0.9, metalness=0) => new THREE.MeshStandardMaterial({color, roughness, metalness});
 const stone = mat(0x34394b), darkStone = mat(0x1d2434), floorMat = mat(0x252b3b), gold = mat(0xd8ad58,0.35,0.65);
@@ -516,6 +519,7 @@ companionIdle.forEach(({group,baseY,phase,baseRotation})=>{
  });
  bannerCloth.forEach(({cloth,phase})=>{cloth.rotation.z=Math.sin(t*.8+phase)*.025;});
  windowPulseLights.forEach(({light,phase})=>{light.intensity=.28+Math.sin(t*.7+phase)*.09;});
+ moonbeams.forEach((beam,i)=>{beam.material.opacity=.035+Math.sin(t*.22+i)*.012;});
  flames.forEach((f,i)=>{f.scale.y=.8+Math.sin(t*7+i)*.22;f.rotation.y=t*.7;flameLights[i].intensity=2.7+Math.sin(t*8+i*2.1)*.45+Math.sin(t*13+i)*.2;});
  mistPatches.forEach((m,i)=>{m.position.x+=dt*(.12+(i%3)*.035);if(m.position.x>25)m.position.x=-25;m.material.opacity=.27+Math.sin(t*.35+i)*.07;});
  const pa=moteGeo.attributes.position; for(let i=0;i<pa.count;i++){let y=pa.getY(i)+dt*(.12+(i%5)*.025);if(y>10)y=.3;pa.setY(i,y);}pa.needsUpdate=true;
