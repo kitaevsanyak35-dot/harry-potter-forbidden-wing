@@ -353,6 +353,15 @@ function updateHud(){
  }
  if(collected===3) document.querySelector('#quest').textContent='Вернитесь к запечатанной двери';
 }
+const magicParticles=[];
+function burstMagic(position,color,count=16){
+ for(let i=0;i<count;i++){
+  const mesh=new THREE.Mesh(new THREE.IcosahedronGeometry(.045+Math.random()*.045,0),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.95}));
+  mesh.position.copy(position);scene.add(mesh);
+  const velocity=new THREE.Vector3((Math.random()-.5)*4,Math.random()*3,(Math.random()-.5)*4);
+  magicParticles.push({mesh,velocity,life:.65+Math.random()*.25,maxLife:.9});
+ }
+}
 function castSpell(){
  if(!started||ended||focus<12)return;
  focus=Math.max(0,focus-12); updateHud();
@@ -367,7 +376,7 @@ function castSpell(){
   const t=Math.min((performance.now()-t0)/420,1); bolt.position.lerpVectors(start,end,t);
   for(const enemy of enemies){
    if(enemy.alive&&bolt.position.distanceTo(enemy.group.position.clone().add(new THREE.Vector3(0,.3,0)))<1.15){
-    enemy.alive=false; scene.remove(enemy.group); toast('Тень рассеялась!'); bolt.removeFromParent(); return;
+    enemy.alive=false;burstMagic(enemy.group.position.clone(),0xa987ff,22);scene.remove(enemy.group);toast('Тень рассеялась!');playTone(245,.13,'sine',.035);bolt.removeFromParent();return;
    }
   }
   if(t<1) requestAnimationFrame(fly); else bolt.removeFromParent();
@@ -379,7 +388,7 @@ function interact(){
  let nearest=null,dist=2.5;
  for(const a of artifacts) if(a.active){const d=player.position.distanceTo(a.group.position);if(d<dist){dist=d;nearest=a;}}
  if(nearest){
-  nearest.active=false; scene.remove(nearest.group); collected++; focus=Math.min(100,focus+15); updateHud();
+  nearest.active=false;burstMagic(nearest.group.position.clone(),0x78dcff,26);scene.remove(nearest.group);collected++;focus=Math.min(100,focus+15);updateHud();playTone(740,.2,'sine',.04);
   toast(['Первый символ отозвался на прикосновение.','Второй символ наполнил вас силой.','Последний символ найден. Дверь ждёт вас.'][collected-1]);
   return;
  }
@@ -422,6 +431,7 @@ function animate(){
  requestAnimationFrame(animate);
  const dt=Math.min(clock.getDelta(),.04),t=clock.elapsedTime;
  characterMixers.forEach(m=>m.update(dt));
+for(let i=magicParticles.length-1;i>=0;i--){const p=magicParticles[i];p.life-=dt;p.mesh.position.addScaledVector(p.velocity,dt);p.velocity.y-=2.2*dt;p.mesh.material.opacity=Math.max(0,p.life/p.maxLife);p.mesh.scale.setScalar(Math.max(.01,p.life/p.maxLife));if(p.life<=0){scene.remove(p.mesh);p.mesh.geometry.dispose();p.mesh.material.dispose();magicParticles.splice(i,1);}}
 companionIdle.forEach(({group,baseY,phase,baseRotation})=>{
   group.position.y=baseY+Math.sin(t*1.35+phase)*.035;
   if(started&&!ended){const dx=player.position.x-group.position.x,dz=player.position.z-group.position.z;if(dx*dx+dz*dz<64)group.rotation.y=THREE.MathUtils.lerp(group.rotation.y,Math.atan2(dx,dz),dt*1.8);else group.rotation.y=THREE.MathUtils.lerp(group.rotation.y,baseRotation,dt*.35);}
