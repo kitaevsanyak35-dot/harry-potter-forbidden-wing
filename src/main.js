@@ -198,6 +198,12 @@ for(let x=-20;x<=20;x+=10){
  pilaster.castShadow=false;
 }
 
+const mistCanvas=document.createElement('canvas');mistCanvas.width=128;mistCanvas.height=128;
+const mistCtx=mistCanvas.getContext('2d');const mistGrad=mistCtx.createRadialGradient(64,64,5,64,64,62);
+mistGrad.addColorStop(0,'rgba(177,197,225,.25)');mistGrad.addColorStop(.45,'rgba(137,160,197,.12)');mistGrad.addColorStop(1,'rgba(100,125,165,0)');
+mistCtx.fillStyle=mistGrad;mistCtx.fillRect(0,0,128,128);
+const mistTexture=new THREE.CanvasTexture(mistCanvas),mistPatches=[];
+for(let i=0;i<14;i++){const patch=new THREE.Mesh(new THREE.PlaneGeometry(10+Math.random()*7,3+Math.random()*3),new THREE.MeshBasicMaterial({map:mistTexture,transparent:true,opacity:.32,depthWrite:false,side:THREE.DoubleSide}));patch.rotation.x=-Math.PI/2;patch.position.set((Math.random()-.5)*42,.04,(Math.random()-.5)*34);scene.add(patch);mistPatches.push(patch);}
 // A few drifting motes add atmosphere without expensive post-processing.
 const moteGeo=new THREE.BufferGeometry();
 const motePositions=new Float32Array(180*3);
@@ -388,6 +394,7 @@ function animate(){
  const dt=Math.min(clock.getDelta(),.04),t=clock.elapsedTime;
  characterMixers.forEach(m=>m.update(dt));
  flames.forEach((f,i)=>{f.scale.y=.8+Math.sin(t*7+i)*.22;f.rotation.y=t*.7;flameLights[i].intensity=2.7+Math.sin(t*8+i*2.1)*.45+Math.sin(t*13+i)*.2;});
+ mistPatches.forEach((m,i)=>{m.position.x+=dt*(.12+(i%3)*.035);if(m.position.x>25)m.position.x=-25;m.material.opacity=.27+Math.sin(t*.35+i)*.07;});
  const pa=moteGeo.attributes.position; for(let i=0;i<pa.count;i++){let y=pa.getY(i)+dt*(.12+(i%5)*.025);if(y>10)y=.3;pa.setY(i,y);}pa.needsUpdate=true;
  artifacts.forEach((a,i)=>{if(a.active){a.group.rotation.y+=dt*.8;a.group.position.y=1.6+Math.sin(t*2+i)*.18;}});
  enemies.forEach(e=>{if(e.alive){e.group.position.y=1+Math.sin(t*2+e.phase)*.25;e.group.rotation.y+=dt*.7;}});
