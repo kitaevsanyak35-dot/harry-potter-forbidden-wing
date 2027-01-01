@@ -409,7 +409,7 @@ function castSpell(){
   const t=Math.min((performance.now()-t0)/420,1); bolt.position.lerpVectors(start,end,t);
   for(const enemy of enemies){
    if(enemy.alive&&bolt.position.distanceTo(enemy.group.position.clone().add(new THREE.Vector3(0,.3,0)))<1.15){
-    enemy.alive=false;burstMagic(enemy.group.position.clone(),0xa987ff,22);scene.remove(enemy.group);toast('Тень рассеялась!');playTone(245,.13,'sine',.035);bolt.removeFromParent();return;
+    enemy.alive=false;story.defeated++;burstMagic(enemy.group.position.clone(),0xa987ff,22);scene.remove(enemy.group);toast('Тень рассеялась! Осталось угроз: '+(3-story.defeated));playTone(245,.13,'sine',.035);updateHud();bolt.removeFromParent();return;
    }
   }
   if(t<1) requestAnimationFrame(fly); else bolt.removeFromParent();
