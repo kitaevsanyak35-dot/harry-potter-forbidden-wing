@@ -229,11 +229,12 @@ const wandTip=new THREE.PointLight(0x64bfff,.5,3); wandTip.position.set(.35,1.35
 
 // Architectural details: lancet windows, pilasters and house banners.
 const windowGlow = new THREE.MeshBasicMaterial({color:0x9bcfff});
+const windowPulseLights=[];
 for (const side of [-1,1]) {
   for (let z=-15; z<=15; z+=10) {
     const x=side*27.18;
     box(.08,3.2,1.35,gold,x,7.2,z,false);
-    box(.1,2.7,.12,windowGlow,x+side*.06,7.25,z,false);
+    box(.1,2.7,.12,windowGlow,x+side*.06,7.25,z,false);const glowLight=new THREE.PointLight(0x8dbdff,.38,5);glowLight.position.set(x+side*.35,7.3,z);scene.add(glowLight);windowPulseLights.push({light:glowLight,phase:(z+20)*.4+side});
     box(.12,.12,1.7,gold,x,7.2,z,false);
     box(.12,3.1,.12,gold,x,7.2,z,false);
   }
@@ -507,6 +508,7 @@ companionIdle.forEach(({group,baseY,phase,baseRotation})=>{
   if(started&&!ended){const dx=player.position.x-group.position.x,dz=player.position.z-group.position.z;if(dx*dx+dz*dz<64)group.rotation.y=THREE.MathUtils.lerp(group.rotation.y,Math.atan2(dx,dz),dt*1.8);else group.rotation.y=THREE.MathUtils.lerp(group.rotation.y,baseRotation,dt*.35);}
  });
  bannerCloth.forEach(({cloth,phase})=>{cloth.rotation.z=Math.sin(t*.8+phase)*.025;});
+ windowPulseLights.forEach(({light,phase})=>{light.intensity=.28+Math.sin(t*.7+phase)*.09;});
  flames.forEach((f,i)=>{f.scale.y=.8+Math.sin(t*7+i)*.22;f.rotation.y=t*.7;flameLights[i].intensity=2.7+Math.sin(t*8+i*2.1)*.45+Math.sin(t*13+i)*.2;});
  mistPatches.forEach((m,i)=>{m.position.x+=dt*(.12+(i%3)*.035);if(m.position.x>25)m.position.x=-25;m.material.opacity=.27+Math.sin(t*.35+i)*.07;});
  const pa=moteGeo.attributes.position; for(let i=0;i<pa.count;i++){let y=pa.getY(i)+dt*(.12+(i%5)*.025);if(y>10)y=.3;pa.setY(i,y);}pa.needsUpdate=true;
