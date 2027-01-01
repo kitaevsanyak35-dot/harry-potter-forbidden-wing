@@ -28,18 +28,20 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x080d1b);
 scene.fog = new THREE.FogExp2(0x080d1b, 0.023);
 const camera = new THREE.PerspectiveCamera(65, innerWidth / innerHeight, 0.1, 150);
-const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.12;
 root.prepend(renderer.domElement);
 const clock = new THREE.Clock();
 
 scene.add(new THREE.HemisphereLight(0x9eb7e8, 0x17111d, 1.7));
 const moon = new THREE.DirectionalLight(0xb7c9ff, 2.2);
-moon.position.set(-12, 24, 8); moon.castShadow = true; moon.shadow.mapSize.set(2048,2048); scene.add(moon);
+moon.position.set(-12, 24, 8); moon.castShadow = true; moon.shadow.mapSize.set(1024,1024); moon.shadow.camera.left=-35; moon.shadow.camera.right=35; moon.shadow.camera.top=35; moon.shadow.camera.bottom=-35; scene.add(moon);
 
 const mat = (color, roughness=0.9, metalness=0) => new THREE.MeshStandardMaterial({color, roughness, metalness});
 const stone = mat(0x34394b), darkStone = mat(0x1d2434), floorMat = mat(0x252b3b), gold = mat(0xd8ad58,0.35,0.65);
@@ -110,6 +112,71 @@ const hat=new THREE.Mesh(new THREE.ConeGeometry(.38,.75,8),darkStone); hat.posit
 const brim=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,.09,12),darkStone); brim.position.y=2.12; player.add(brim);
 const wand=new THREE.Mesh(new THREE.CylinderGeometry(.035,.055,.8,7),wood); wand.rotation.x=Math.PI/2; wand.position.set(.35,1.35,-.35); player.add(wand);
 const wandTip=new THREE.PointLight(0x64bfff,.5,3); wandTip.position.set(.35,1.35,-.8); player.add(wandTip);
+
+// Architectural details: lancet windows, pilasters and house banners.
+const windowGlow = new THREE.MeshBasicMaterial({color:0x9bcfff});
+for (const side of [-1,1]) {
+  for (let z=-15; z<=15; z+=10) {
+    const x=side*27.18;
+    box(.08,3.2,1.35,gold,x,7.2,z,false);
+    box(.1,2.7,.12,windowGlow,x+side*.06,7.25,z,false);
+    box(.12,.12,1.7,gold,x,7.2,z,false);
+    box(.12,3.1,.12,gold,x,7.2,z,false);
+  }
+}
+const bannerMats=[mat(0x5b1830),mat(0x173b58),mat(0x24432e),mat(0x4a2d68)];
+for(let i=0;i<4;i++){
+ const x=-18+i*12;
+ box(2.2,4,.16,bannerMats[i],x,8.5,-21.15,false);
+ box(2.2,.18,.2,gold,x,10.55,-21.1,false);
+ const emblem=new THREE.Mesh(new THREE.OctahedronGeometry(.48),gold);
+ emblem.position.set(x,8.7,-21.02); scene.add(emblem);
+}
+for(let x=-20;x<=20;x+=10){
+ const pilaster=box(.42,9,.55,stone,x,5.3,-21.15);
+ pilaster.castShadow=false;
+}
+
+// A few drifting motes add atmosphere without expensive post-processing.
+const moteGeo=new THREE.BufferGeometry();
+const motePositions=new Float32Array(180*3);
+for(let i=0;i<180;i++){
+ motePositions[i*3]=(Math.random()-.5)*48;
+ motePositions[i*3+1]=Math.random()*9+.4;
+ motePositions[i*3+2]=(Math.random()-.5)*42;
+}
+moteGeo.setAttribute('position',new THREE.BufferAttribute(motePositions,3));
+const motes=new THREE.Points(moteGeo,new THREE.PointsMaterial({color:0xb8d9ff,size:.045,transparent:true,opacity:.58,sizeAttenuation:true}));
+scene.add(motes);
+
+// Companions: familiar school friends and an original student.
+function makeStudent(name, x, z, robeColor, hairColor, scarfColor, female=false) {
+ const g=new THREE.Group(); g.position.set(x,0,z); scene.add(g);
+ const robeM=mat(robeColor,.82), hairM=mat(hairColor,.9), scarfM=mat(scarfColor,.65);
+ const torso=new THREE.Mesh(new THREE.CylinderGeometry(.34,.52,1.35,10),robeM); torso.position.y=.9; torso.castShadow=true; g.add(torso);
+ const collar=new THREE.Mesh(new THREE.CylinderGeometry(.2,.34,.22,10),scarfM); collar.position.y=1.48; g.add(collar);
+ const face=new THREE.Mesh(new THREE.SphereGeometry(.235,16,12),skin); face.position.y=1.78; face.castShadow=true; g.add(face);
+ const hair=new THREE.Mesh(new THREE.SphereGeometry(.255,12,10),hairM); hair.scale.set(1.08,.72,1.05); hair.position.set(0,1.91,.015); g.add(hair);
+ for(let i=0;i<5;i++){const lock=new THREE.Mesh(new THREE.SphereGeometry(.09,8,7),hairM);lock.position.set((i-2)*.085,1.82,.19);g.add(lock);}
+ const eyes=mat(0x201b1a);
+ for(const ex of [-.085,.085]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.025,8,6),eyes);eye.position.set(ex,1.79,.22);g.add(eye);}
+ const armGeo=new THREE.CylinderGeometry(.11,.14,.78,8);
+ for(const side of [-1,1]){const arm=new THREE.Mesh(armGeo,robeM);arm.position.set(side*.39,1.03,0);arm.rotation.z=side*-.22;g.add(arm);}
+ const legM=mat(0x242638);
+ for(const side of [-1,1]){const leg=new THREE.Mesh(new THREE.CylinderGeometry(.12,.14,.55,8),legM);leg.position.set(side*.19,.28,0);g.add(leg);}
+ const scarf=new THREE.Mesh(new THREE.BoxGeometry(.13,.75,.1),scarfM);scarf.position.set(.13,1.05,.34);scarf.rotation.z=-.12;g.add(scarf);
+ const labelCanvas=document.createElement('canvas');labelCanvas.width=256;labelCanvas.height=64;
+ const ctx=labelCanvas.getContext('2d');ctx.fillStyle='rgba(8,12,22,.72)';ctx.fillRect(4,4,248,56);
+ ctx.strokeStyle='#c9ad72';ctx.strokeRect(4,4,248,56);ctx.font='24px Georgia';ctx.textAlign='center';ctx.fillStyle='#f0e5c9';ctx.fillText(name,128,40);
+ const label=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(labelCanvas),transparent:true,depthWrite:false}));
+ label.position.y=2.55;label.scale.set(2.3,.58,1);g.add(label);
+ return g;
+}
+const companions=[
+ makeStudent('Гермиона',-5,5,0x3c273c,0x70452e,0x9a263d,true),
+ makeStudent('Рон',5,4,0x28364c,0xc66a32,0xb27b32),
+ makeStudent('Новый ученик',-18,8,0x253d35,0x29221e,0x3e795f)
+];
 
 // Collectible floating runes.
 const artifacts=[];
@@ -201,15 +268,16 @@ window.addEventListener('pointerup',()=>dragging=false);
 window.addEventListener('pointermove',e=>{
  if(!dragging||!started)return;
  const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;
- yaw+=dx*.005; pitch=THREE.MathUtils.clamp(pitch-dy*.003,-.25,.8);
+ yaw-=dx*.005; pitch=THREE.MathUtils.clamp(pitch-dy*.003,-.25,.8);
 });
 renderer.domElement.addEventListener('click',e=>{if(started&&Math.abs(e.clientX-lastX)<4)castSpell();});
-window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));});
 
 function animate(){
  requestAnimationFrame(animate);
  const dt=Math.min(clock.getDelta(),.04),t=clock.elapsedTime;
  flames.forEach((f,i)=>{f.scale.y=.8+Math.sin(t*7+i)*.22;f.rotation.y=t*.7;});
+ const pa=moteGeo.attributes.position; for(let i=0;i<pa.count;i++){let y=pa.getY(i)+dt*(.12+(i%5)*.025);if(y>10)y=.3;pa.setY(i,y);}pa.needsUpdate=true;
  artifacts.forEach((a,i)=>{if(a.active){a.group.rotation.y+=dt*.8;a.group.position.y=1.6+Math.sin(t*2+i)*.18;}});
  enemies.forEach(e=>{if(e.alive){e.group.position.y=1+Math.sin(t*2+e.phase)*.25;e.group.rotation.y+=dt*.7;}});
  if(started&&!ended){
