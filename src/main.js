@@ -12,6 +12,7 @@ root.innerHTML = `
     <div class="brand">✦ ТАЙНА ЗАПРЕТНОГО КРЫЛА</div>
     <div class="quest"><span class="eyebrow">ВАШЕ ЗАДАНИЕ</span><strong id="quest">Найдите три древних символа</strong><div class="progress"><i id="progress"></i></div><small id="count">Символы: 0 / 3</small></div>
     <div class="health"><span>СОСРЕДОТОЧЕННОСТЬ</span><div class="meter"><i id="focus"></i></div></div>
+    <button id="soundToggle" class="sound-toggle" type="button" aria-pressed="true">♫ ЗВУК: ВКЛ</button>
   </div>
   <div id="hint" class="hint">WASD — движение · Shift — бег · Мышь — камера · Клик — заклинание · E — взаимодействие</div>
   <div id="toast" class="toast"></div>
@@ -339,6 +340,20 @@ const keys={}; let started=false, yaw=0, pitch=.2, collected=0, focus=100, ended
 let toastTimer=0;
 const toastEl=document.querySelector('#toast');
 function toast(s){toastEl.textContent=s;toastEl.classList.add('show');toastTimer=2.7;}
+let soundEnabled=true,audioContext=null;
+function playTone(frequency=440,duration=.12,wave='sine',volume=.035){
+ if(!soundEnabled)return;
+ try{
+  const AudioContextClass=window.AudioContext||window.webkitAudioContext;if(!AudioContextClass)return;
+  audioContext??=new AudioContextClass();if(audioContext.state==='suspended')audioContext.resume();
+  const oscillator=audioContext.createOscillator(),gain=audioContext.createGain();
+  oscillator.type=wave;oscillator.frequency.setValueAtTime(frequency,audioContext.currentTime);
+  gain.gain.setValueAtTime(volume,audioContext.currentTime);gain.gain.exponentialRampToValueAtTime(.001,audioContext.currentTime+duration);
+  oscillator.connect(gain);gain.connect(audioContext.destination);oscillator.start();oscillator.stop(audioContext.currentTime+duration);
+ }catch(error){console.debug('Audio is unavailable:',error);}
+}
+const soundToggle=document.querySelector('#soundToggle');
+soundToggle.addEventListener('click',()=>{soundEnabled=!soundEnabled;soundToggle.textContent=soundEnabled?'♫ ЗВУК: ВКЛ':'♫ ЗВУК: ВЫКЛ';soundToggle.setAttribute('aria-pressed',String(soundEnabled));if(soundEnabled)playTone(560,.12,'sine',.035);});
 let lastHudCollected=-1,lastHudFocus=-1;
 function updateHud(){
  if(lastHudCollected!==collected){
@@ -364,7 +379,7 @@ function burstMagic(position,color,count=16){
 }
 function castSpell(){
  if(!started||ended||focus<12)return;
- focus=Math.max(0,focus-12); updateHud();
+ playTone(410,.1,'triangle',.025);focus=Math.max(0,focus-12);updateHud();
  const dir=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
  const start=player.position.clone().add(new THREE.Vector3(0,1.45,0)).addScaledVector(dir,.8);
  const bolt=new THREE.Mesh(new THREE.SphereGeometry(.18,12,10),new THREE.MeshBasicMaterial({color:0x7bdcff}));
