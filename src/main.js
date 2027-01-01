@@ -338,6 +338,7 @@ for(const [x,z] of [[-9,1],[10,-5],[4,10]]){
 }
 
 const keys={}; let started=false, yaw=0, pitch=.2, collected=0, focus=100, ended=false;
+const story={hermione:false,ron:false,student:false,hermioneReturn:false,memories:0,defeated:0};
 let toastTimer=0;
 let dialogueOpen=false;
 function showDialogue(speaker,message){
@@ -430,7 +431,7 @@ function cameraPosition(snap=false){
  camera.position.copy(cameraCurrent);camera.lookAt(target);
 }
 function startGame(){
- document.querySelector('#intro').classList.add('hidden'); started=true; cameraPosition(true); toast('Найдите голубые символы во дворе.');
+ document.querySelector('#intro').classList.add('hidden');started=true;cameraPosition(true);showDialogue('Гермиона','Александр, хорошо, что ты пришёл. Ночью печать Запретного крыла начала разрушаться. Нам нужно выяснить, кто пробуждает старую магию. Подойди ко мне, когда будешь готов.');
 }
 document.querySelector('#start').addEventListener('click',startGame);
 document.querySelector('#again').addEventListener('click',()=>location.reload());
