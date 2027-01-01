@@ -93,7 +93,12 @@ for(let z=-16;z<=16;z+=8){
 // Raised entrance and sealed arch.
 box(13,1,5,darkStone,0,0.1,-17);
 box(13,11,1.5,stone,0,5.5,-20.4);
-box(4.5,7,1.8,darkStone,0,3.7,-19.35);
+const gateDoor=new THREE.Group();gateDoor.position.set(0,0,-19.35);scene.add(gateDoor);
+const leftGateLeaf=new THREE.Group();leftGateLeaf.position.x=-2.25;gateDoor.add(leftGateLeaf);
+const leftGatePanel=new THREE.Mesh(new THREE.BoxGeometry(2.25,7,1.8,darkStone));leftGatePanel.position.set(1.125,3.7,0);leftGatePanel.castShadow=true;leftGatePanel.receiveShadow=true;leftGateLeaf.add(leftGatePanel);
+const rightGateLeaf=new THREE.Group();rightGateLeaf.position.x=2.25;gateDoor.add(rightGateLeaf);
+const rightGatePanel=new THREE.Mesh(new THREE.BoxGeometry(2.25,7,1.8,darkStone));rightGatePanel.position.set(-1.125,3.7,0);rightGatePanel.castShadow=true;rightGatePanel.receiveShadow=true;rightGateLeaf.add(rightGatePanel);
+let gateOpening=false,gateOpenTime=0;
 for(let x=-5;x<=5;x+=2.5) box(0.18,7.5,0.22,gold,x,3.8,-18.35);
 const gateGlow = new THREE.PointLight(0x54bfff,2,15); gateGlow.position.set(0,4,-17.5); scene.add(gateGlow);
 for(let i=0;i<8;i++){
@@ -378,7 +383,7 @@ function interact(){
   return;
  }
  if(collected===3&&player.position.distanceTo(new THREE.Vector3(0,0,-17))<5){
-  ended=true; document.querySelector('#ending').classList.remove('hidden'); return;
+  ended=true;gateOpening=true;gateOpenTime=0;toast('Древний механизм пробуждается…');playTone(185,.42,'triangle',.055);return;
  }
  toast(collected===3?'Подойдите к большой двери и нажмите E.':'Здесь пока нечего подобрать. Ищите голубое свечение.');
 }
@@ -421,6 +426,12 @@ function animate(){
  const pa=moteGeo.attributes.position; for(let i=0;i<pa.count;i++){let y=pa.getY(i)+dt*(.12+(i%5)*.025);if(y>10)y=.3;pa.setY(i,y);}pa.needsUpdate=true;
  artifacts.forEach((a,i)=>{if(a.active){a.group.rotation.y+=dt*.8;a.group.position.y=1.6+Math.sin(t*2+i)*.18;}});
  enemies.forEach(e=>{if(e.alive){e.group.position.y=1+Math.sin(t*2+e.phase)*.25;e.group.rotation.y+=dt*.7;}});
+ if(gateOpening){
+  gateOpenTime+=dt;const open=THREE.MathUtils.smoothstep(gateOpenTime,0,2.25);
+  leftGateLeaf.rotation.y=-open*1.18;rightGateLeaf.rotation.y=open*1.18;
+  gateGlow.intensity=2+open*4;
+  if(gateOpenTime>=2.25){gateOpening=false;document.querySelector('#ending').classList.remove('hidden');}
+ }
  if(started&&!ended){
   const forward=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0);
   const side=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);
