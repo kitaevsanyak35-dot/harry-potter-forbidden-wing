@@ -37,3 +37,8 @@ body::before{top:0}body::after{bottom:0}
 .brand{color:#e0c58a;text-shadow:0 0 16px rgba(135,174,225,.28),0 2px 8px #000}
 .hint{border-color:rgba(155,190,230,.22);box-shadow:0 8px 30px rgba(0,0,0,.3)}
 button{box-shadow:0 0 24px rgba(210,179,110,.12)}
+
+/* Compact in-game audio control; unlike the HUD it accepts pointer input. */
+#hud .sound-toggle{pointer-events:auto;margin:0;padding:9px 12px;background:rgba(12,18,31,.78);border:1px solid rgba(201,177,122,.38);box-shadow:none;color:#d9c99f;font:600 9px Cinzel,serif;letter-spacing:.1em;backdrop-filter:blur(8px)}
+#hud .sound-toggle:hover{background:rgba(38,48,68,.92);filter:none;transform:translateY(-1px)}
+@media(max-width:650px){#hud .sound-toggle{padding:7px 9px;font-size:8px;margin-left:auto}}
