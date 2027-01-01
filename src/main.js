@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import './style.css';
 
 const root = document.querySelector('#game');
@@ -98,6 +99,40 @@ for(const [x,z] of [[-12,-10],[12,-10],[-12,12],[12,12]]){
  flame.position.set(x,2.55,z); scene.add(flame); flames.push(flame);
  const light=new THREE.PointLight(0xff9b49,2.5,13); light.position.set(x,2.7,z); scene.add(light);
 }
+// Cinematic castle silhouette: a monumental keep, turrets, buttresses and glowing lancet windows.
+const farStone=mat(0x424456),roofMat=mat(0x171d2d,.82),windowMat=new THREE.MeshBasicMaterial({color:0xffd99a});
+function archWindow(x,y,z,w=1.1,h=3){
+ const frame=new THREE.Group();frame.position.set(x,y,z);scene.add(frame);
+ const pane=new THREE.Mesh(new THREE.PlaneGeometry(w,h),windowMat);pane.position.z=.04;frame.add(pane);
+ const arch=new THREE.Mesh(new THREE.TorusGeometry(w*.5,.12,8,24,Math.PI),gold);
+ arch.position.y=h*.5;arch.rotation.z=Math.PI;arch.scale.y=.8;frame.add(arch);
+ box(.16,h,.18,gold,x-w*.5,y,z,false);box(.16,h,.18,gold,x+w*.5,y,z,false);
+ box(w+.22,.14,.18,gold,x,y-h*.5,z,false);
+}
+box(64,22,3,farStone,0,11,-39,false);
+box(25,27,5,stone,0,13,-41,false);
+for(let x of [-25,-17,17,25]){
+ const tower=cylinder(3.1,3.8,31,farStone,x,15,-40,12);
+ const cap=new THREE.Mesh(new THREE.ConeGeometry(4.1,7,12),roofMat);cap.position.set(x,34,-40);cap.castShadow=true;scene.add(cap);
+ const ring=cylinder(3.45,3.5,1.1,gold,x,28,-40,12);ring.castShadow=false;
+ for(let y of [8,14,20]) archWindow(x,y,-37.42,.85,2.4);
+}
+for(let x of [-10,-5,0,5,10]){
+ archWindow(x,16,-38.42,1.2,4.2);
+ box(.45,20,.6,stone,x-1.05,10,-38.8,false);
+}
+for(let x=-28;x<=28;x+=7){
+ const buttress=box(.85,17,2.1,stone,x,8.5,-36.8,false);
+ buttress.rotation.x=-.12;
+ const pinnacle=new THREE.Mesh(new THREE.ConeGeometry(.9,3,8),roofMat);pinnacle.position.set(x,18.3,-36.8);scene.add(pinnacle);
+}
+for(let x of [-20,-12,-4,4,12,20]){
+ const balcony=box(3,.35,1.5,darkStone,x,11,-36,false);
+ box(.16,2,.16,gold,x-1.4,12,-36,false);box(.16,2,.16,gold,x+1.4,12,-36,false);
+}
+const moonMist=new THREE.Mesh(new THREE.PlaneGeometry(90,36),new THREE.MeshBasicMaterial({color:0x17233c,transparent:true,opacity:.18,depthWrite:false}));
+moonMist.position.set(0,8,-31);scene.add(moonMist);
+
 // Decorative distant towers.
 for(const [x,z,h] of [[-23,-23,18],[23,-23,22],[-23,23,17],[23,23,19]]){
  cylinder(3.2,4,h,stone,x,h/2-0.1,z,8);
@@ -194,6 +229,45 @@ const companions=[
  makeStudent('Рон',5,4,0x28364c,0xc66a32,0xb27b32),
  makeStudent('Новый ученик',-18,8,0x253d35,0x29221e,0x3e795f)
 ];
+loadRiggedCharacter(companions[0],'blocky_19_princess.glb',.82);
+loadRiggedCharacter(companions[1],'blocky_01_hero.glb',.78);
+loadRiggedCharacter(companions[2],'blocky_05_wizard.glb',.62);
+
+// Real skinned GLB characters with in-place animation clips (CC0 asset pack).
+// Models are streamed from jsDelivr; procedural characters remain as a fallback if offline.
+const gltfLoader=new GLTFLoader();
+const assetBase='https://cdn.jsdelivr.net/gh/Vuena/free-low-poly-characters-cc0@main/GLB/';
+const characterMixers=[];
+function loadRiggedCharacter(parent,file,scale=1){
+ gltfLoader.load(assetBase+file,gltf=>{
+  const model=gltf.scene;
+  model.scale.setScalar(scale);
+  model.rotation.y=Math.PI; // this asset pack faces +Z; game characters face -Z
+  model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.roughness=Math.max(.65,o.material.roughness??.8);}}});
+  // Hide the temporary placeholder and replace it with the skinned mesh.
+  parent.children.forEach(c=>{c.visible=false;});
+  parent.add(model);
+  const mixer=new THREE.AnimationMixer(model);
+  const clips=gltf.animations||[];
+  const byName={};
+  for(const clip of clips){
+   const key=clip.name.toLowerCase();
+   const action=mixer.clipAction(clip);
+   if(['idle','walk','run','jump'].includes(key)){action.setLoop(THREE.LoopRepeat);byName[key]=action;}
+  }
+  const idle=byName.idle||mixer.clipAction(clips[0]);
+  if(idle){idle.play();parent.userData.currentAction=idle;}
+  parent.userData.mixer=mixer;parent.userData.actions=byName;
+  characterMixers.push(mixer);
+ },undefined,err=>console.warn('GLB model unavailable; keeping fallback character:',file,err));
+}
+function setCharacterMotion(group,moving,running=false){
+ const actions=group.userData.actions;if(!actions)return;
+ const next=moving?(running?(actions.run||actions.walk):(actions.walk||actions.idle)):actions.idle;
+ if(!next||next===group.userData.currentAction)return;
+ group.userData.currentAction?.fadeOut(.16);next.reset().fadeIn(.16).play();group.userData.currentAction=next;
+}
+loadRiggedCharacter(player,'blocky_01_hero.glb',1);
 
 // Collectible floating runes.
 const artifacts=[];
@@ -301,6 +375,7 @@ window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camer
 function animate(){
  requestAnimationFrame(animate);
  const dt=Math.min(clock.getDelta(),.04),t=clock.elapsedTime;
+ characterMixers.forEach(m=>m.update(dt));
  flames.forEach((f,i)=>{f.scale.y=.8+Math.sin(t*7+i)*.22;f.rotation.y=t*.7;});
  const pa=moteGeo.attributes.position; for(let i=0;i<pa.count;i++){let y=pa.getY(i)+dt*(.12+(i%5)*.025);if(y>10)y=.3;pa.setY(i,y);}pa.needsUpdate=true;
  artifacts.forEach((a,i)=>{if(a.active){a.group.rotation.y+=dt*.8;a.group.position.y=1.6+Math.sin(t*2+i)*.18;}});
@@ -313,6 +388,7 @@ function animate(){
   const right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
   const move=dir.multiplyScalar(forward).add(right.multiplyScalar(side));
   if(move.lengthSq()>0){move.normalize().multiplyScalar(speed);player.position.add(move);player.rotation.y=Math.atan2(-move.x,-move.z);}
+  setCharacterMotion(player,move.lengthSq()>0,!!(keys.ShiftLeft||keys.ShiftRight));
   player.position.x=THREE.MathUtils.clamp(player.position.x,-25,25);
   player.position.z=THREE.MathUtils.clamp(player.position.z,-19,20);
   if(keys.Space&&player.position.y<.03){player.userData.vy=6.5;}
